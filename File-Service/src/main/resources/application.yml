@@ -1,0 +1,74 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: file-service
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/common_db?useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: YOUR_DB_PASSWORD
+
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+
+  rabbitmq:
+    host: YOUR_RABBITMQ_HOST
+    port: 5672
+    username: YOUR_RABBITMQ_USERNAME
+    password: YOUR_RABBITMQ_PASSWORD
+
+# ================= Seata 配置开始 =================
+seata:
+  enabled: true
+  application-id: file-service
+  tx-service-group: file_tx_group
+  service:
+    vgroup-mapping:
+      file_tx_group: SH
+  registry:
+    type: nacos
+    nacos:
+      serverAddr: 127.0.0.1:8848
+      #显式指定 Seata Server 在 Nacos 中的服务名
+      application: seata-tc-server
+      group: SEATA_GROUP
+      cluster: SH
+      namespace: ""
+  client:
+    undo:
+      log-table: undo_log
+    rm:
+      lock:
+        retry-interval: 10
+# ================= Seata 配置结束 =================
+
+dromara:
+  x-file-storage: #文件存储配置
+    default-platform: tencent-cos-1  #默认存储平台
+    thumbnail-suffix: ".min.jpg" #缩略图后缀，例如【.min.jpg】【.png】
+    #腾讯云 COS 配置
+    tencent-cos:
+      - platform: tencent-cos-1 # 存储平台标识
+        enable-storage: true  # 启用存储
+        secret-id: YOUR_TENCENT_SECRET_ID
+        secret-key: YOUR_TENCENT_SECRET_KEY
+        region: ap-guangzhou #存储区域
+        bucket-name: YOUR_BUCKET_NAME
+        domain: YOUR_COS_DOMAIN
+# =========================
+# MyBatis
+# =========================
+mybatis:
+  mapper-locations: classpath:Mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false

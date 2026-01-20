@@ -1,0 +1,57 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: post-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/post_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowMultiQueries=true&tinyInt1isBit=false
+    username: root
+    password: YOUR_DB_PASSWORD
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        group: DEFAULT_GROUP
+        namespace: ""
+  rabbitmq:
+    host: YOUR_RABBITMQ_HOST
+    port: 5672
+    username: YOUR_RABBITMQ_USERNAME
+    password: YOUR_RABBITMQ_PASSWORD
+
+mybatis:
+  mapper-locations: classpath:Mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+# ================= Seata 配置开始 =================
+seata:
+  enabled: true
+  application-id: post-service
+  tx-service-group: post_tx_group
+  service:
+    vgroup-mapping:
+      post_tx_group: SH
+  registry:
+    type: nacos
+    nacos:
+      serverAddr: 127.0.0.1:8848
+      #显式指定 Seata Server 在 Nacos 中的服务名
+      application: seata-tc-server
+      group: SEATA_GROUP
+      cluster: SH
+      namespace: ""
+  client:
+    undo:
+      log-table: undo_log
+    rm:
+      lock:
+        retry-interval: 10
+# ================= Seata 配置结束 =================
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false

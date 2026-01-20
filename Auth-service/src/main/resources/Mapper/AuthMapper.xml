@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.lc.authservice.Mapper.AuthMapper">
+
+    <insert id="insertAccount" parameterType="cn.lc.authservice.POJO.AuthAccount">
+        INSERT INTO auth_account (id, username, password, email, status)
+        VALUES (#{id}, #{username}, #{password}, #{email}, #{status})
+    </insert>
+
+    <resultMap id="AuthAccountMap" type="cn.lc.authservice.POJO.AuthAccount">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="email" column="email"/>
+        <result property="status" column="status"/>
+        <collection property="roles" ofType="java.lang.String">
+            <result column="role_code"/>
+        </collection>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="AuthAccountMap">
+        SELECT a.id,
+               a.username,
+               a.password,
+               a.email,
+               a.status,
+               r.code as role_code
+        FROM auth_account a
+                 LEFT JOIN user_role ur ON a.id = ur.user_id
+                 LEFT JOIN role r ON ur.role_id = r.id
+        WHERE a.username = #{username}
+    </select>
+
+    <select id="findById" resultMap="AuthAccountMap">
+        SELECT a.*, r.code as role_code
+        FROM auth_account a
+                 LEFT JOIN user_role ur ON a.id = ur.user_id
+                 LEFT JOIN role r ON ur.role_id = r.id
+        WHERE a.id = #{id}
+    </select>
+    <select id="findByEmail" resultType="cn.lc.authservice.POJO.AuthAccount">
+        select *
+        from auth_account
+        where email = #{email}
+        limit 1
+    </select>
+
+
+    <update id="updatePassword">
+        UPDATE auth_account
+        SET password = #{newPassword}
+        WHERE id = #{userId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE auth_account
+        SET status = #{status}
+        WHERE id = #{userId}
+    </update>
+
+</mapper>

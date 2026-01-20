@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.lc.notificationservice.Mapper.NotificationLogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification_log (id, user_id, receiver, template_code, channel_type, context,
+                                      send_status, retry_count, error_msg, business_key, create_time)
+        VALUES (#{id}, #{userId}, #{receiver}, #{templateCode}, #{channelType}, #{context},
+                #{sendStatus}, #{retryCount}, #{errorMsg}, #{businessKey}, NOW())
+    </insert>
+
+    <select id="selectByBusinessKey" resultType="cn.lc.notificationservice.POJO.NotificationLog">
+        SELECT *
+        FROM notification_log
+        WHERE business_key = #{businessKey}
+    </select>
+
+    <update id="updateSendResult">
+        UPDATE notification_log
+        SET send_status = #{sendStatus},
+            error_msg   = #{errorMsg},
+            retry_count = #{retryCount}
+        WHERE id = #{id}
+    </update>
+
+    <select id="listByUser" resultType="cn.lc.notificationservice.POJO.NotificationLog">
+        SELECT *
+        FROM notification_log
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
+

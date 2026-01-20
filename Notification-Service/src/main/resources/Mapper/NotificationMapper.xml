@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.lc.notificationservice.Mapper.NotificationMapper">
+
+    <insert id="insertNotification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification (from_user_id, to_user_id, type, target_id, content, is_read, status, create_time, update_time)
+        VALUES (#{fromUserId}, #{toUserId}, #{type}, #{targetId}, #{content}, 0, 0, NOW(), NOW())
+    </insert>
+
+    <select id="getUserNotifications" resultType="cn.lc.notificationservice.POJO.Notification">
+        SELECT *
+        FROM notification
+        WHERE to_user_id = #{userId} AND status = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="getUnreadCount" resultType="int">
+        SELECT COUNT(*)
+        FROM notification
+        WHERE to_user_id = #{userId} AND is_read = 0 AND status = 0
+    </select>
+
+    <update id="markAsRead">
+        UPDATE notification
+        SET is_read = 1
+        WHERE id = #{id} AND to_user_id = #{userId} AND status = 0
+    </update>
+
+    <update id="markAllAsRead">
+        UPDATE notification
+        SET is_read = 1
+        WHERE to_user_id = #{userId} AND is_read = 0 AND status = 0
+    </update>
+
+</mapper>

@@ -1,0 +1,64 @@
+server:
+  port: 8093
+
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  application:
+    name: search-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/tag_db?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false
+    username: root
+    password: 123456789
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        group: DEFAULT_GROUP
+        namespace: ""
+
+  rabbitmq:
+    host: 67.215.255.46
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+
+# ================= Seata 配置开始 =================
+seata:
+  enabled: true
+  application-id: search-service
+  tx-service-group: search_tx_group
+  service:
+    vgroup-mapping:
+      search_tx_group: SH
+  registry:
+    type: nacos
+    nacos:
+      serverAddr: 127.0.0.1:8848
+      #显式指定 Seata Server 在 Nacos 中的服务名
+      application: seata-tc-server
+      group: SEATA_GROUP
+      cluster: SH
+      namespace: ""
+  client:
+    undo:
+      log-table: undo_log
+    rm:
+      lock:
+        retry-interval: 10
+# ================= Seata 配置结束 =================
+
+# Elasticsearch配置
+elasticsearch:
+  host: localhost
+  port: 9200
+  scheme: http
+  connect-timeout-ms: 5000
+  socket-timeout-ms: 3000

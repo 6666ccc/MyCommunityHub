@@ -1,0 +1,83 @@
+server:
+  port: 10010
+spring:
+  application:
+    name: Gateway
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+    gateway:
+      routes:
+        # 1. 新增：认证中心路由 (处理登录、注册、验证码)
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**
+
+        # 2. 用户业务路由 (处理个人资料、关注等)
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/user/**
+
+        - id: file-service
+          uri: lb://file-service
+          predicates:
+            - Path=/file/**
+
+        - id: post-service
+          uri: lb://post-service
+          predicates:
+            - Path=/post/**
+
+        - id: comment-service
+          uri: lb://comment-service
+          predicates:
+            - Path=/comment/**
+
+        - id: search-service
+          uri: lb://search-service
+          predicates:
+            - Path=/search/**
+
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/notification/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+knife4j:
+  gateway:
+    enabled: true
+    strategy: manual
+    routes:
+      # 新增：认证服务文档聚合
+      - name: 认证中心
+        url: /auth/v3/api-docs
+        service-name: auth-service
+      - name: 用户服务
+        url: /user/v3/api-docs
+        service-name: user-service
+      - name: 帖子服务
+        url: /post/v3/api-docs
+        service-name: post-service
+      - name: 文件服务
+        url: /file/v3/api-docs
+        service-name: file-service
+      - name: 评论服务
+        url: /comment/v3/api-docs
+        service-name: comment-service
+      - name: 搜索服务
+        url: /search/v3/api-docs # 修正了你之前的重复路径
+        service-name: search-service
