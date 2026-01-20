@@ -34,7 +34,8 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     private StringRedisTemplate stringRedisTemplate;
 
     // 建议：后期通过 @Value("${jwt.secret}") 从 Nacos 获取
-    private static final String SECRET_STRING = "liuchang_nanyangligongxueyuan_23ruangong_yidongerban";
+    // 注意：JWT 密钥长度至少需要 32 个字符 (256 bits) 以确保安全
+    private static final String SECRET_STRING = "YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY";
     private static final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
 
     private static final List<String> WHITE_LIST = Arrays.asList(

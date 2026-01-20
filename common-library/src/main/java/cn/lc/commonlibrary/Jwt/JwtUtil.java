@@ -16,7 +16,9 @@ import java.util.Map;
 @Slf4j
 public class JwtUtil {
 
-    private static final String SECRET_STRING = "liuchang_nanyangligongxueyuan_23ruangong_yidongerban";
+    // 建议：后期通过配置中心获取
+    // 注意：JWT 密钥长度至少需要 32 个字符 (256 bits) 以确保安全
+    private static final String SECRET_STRING = "YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY";
     private static final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
     private static final long EXPIRATION = 86400000L;
 
