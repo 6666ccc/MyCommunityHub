@@ -6,7 +6,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/user_db?useSSL=false&serverTimezone=Asia/Shanghai
     username: root
-    password: YOUR_DB_PASSWORD
+    password: 123456789
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
@@ -22,10 +22,10 @@ spring:
 
 
   rabbitmq:
-    host: YOUR_RABBITMQ_HOST
+    host: 67.215.255.46
     port: 5672
-    username: YOUR_RABBITMQ_USERNAME
-    password: YOUR_RABBITMQ_PASSWORD
+    username: guest
+    password: guest
     virtual-host: /
     listener:
       simple:
