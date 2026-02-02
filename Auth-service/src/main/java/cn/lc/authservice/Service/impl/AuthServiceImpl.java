@@ -1,17 +1,17 @@
-package cn.lc.authservice.Service.ServiceImpl;
+package cn.lc.authservice.service.impl;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.crypto.digest.BCrypt;
 import cn.lc.commonlibrary.Jwt.JwtUtil;
 import cn.lc.commonlibrary.Result.Result;
-import cn.lc.authservice.MQ.Producer.AuthProducer;
-import cn.lc.authservice.Mapper.AuthMapper;
-import cn.lc.authservice.POJO.AuthAccount;
-import cn.lc.authservice.POJO.DTO.AuthRegisterDTO;
-import cn.lc.authservice.POJO.DTO.LoginDTO;
-import cn.lc.authservice.POJO.DTO.RePasswordDTO;
-import cn.lc.authservice.Service.AuthService;
-import cn.lc.authservice.Util.SnowflakeIdWorker;
+import cn.lc.authservice.mq.producer.AuthProducer;
+import cn.lc.authservice.mapper.AuthMapper;
+import cn.lc.authservice.pojo.AuthAccount;
+import cn.lc.authservice.pojo.dto.AuthRegisterDTO;
+import cn.lc.authservice.pojo.dto.LoginDTO;
+import cn.lc.authservice.pojo.dto.RePasswordDTO;
+import cn.lc.authservice.service.AuthService;
+import cn.lc.authservice.util.SnowflakeIdWorker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -51,7 +51,6 @@ public class AuthServiceImpl implements AuthService {
             return Result.error("用户名已存在");
         }
 
-        // 3. 唯一性校验：邮箱（⭐新增）
         if (authAccountMapper.findByEmail(registerDTO.getEmail()) != null) {
             return Result.error("该邮箱已被注册");
         }

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.lc.authservice.Mapper.AuthMapper">
+<mapper namespace="cn.lc.authservice.mapper.AuthMapper">
 
-    <insert id="insertAccount" parameterType="cn.lc.authservice.POJO.AuthAccount">
+    <insert id="insertAccount" parameterType="cn.lc.authservice.pojo.AuthAccount">
         INSERT INTO auth_account (id, username, password, email, status)
         VALUES (#{id}, #{username}, #{password}, #{email}, #{status})
     </insert>
 
-    <resultMap id="AuthAccountMap" type="cn.lc.authservice.POJO.AuthAccount">
+    <resultMap id="AuthAccountMap" type="cn.lc.authservice.pojo.AuthAccount">
         <id property="id" column="id"/>
         <result property="username" column="username"/>
         <result property="password" column="password"/>
@@ -39,7 +39,7 @@
                  LEFT JOIN role r ON ur.role_id = r.id
         WHERE a.id = #{id}
     </select>
-    <select id="findByEmail" resultType="cn.lc.authservice.POJO.AuthAccount">
+    <select id="findByEmail" resultType="cn.lc.authservice.pojo.AuthAccount">
         select *
         from auth_account
         where email = #{email}

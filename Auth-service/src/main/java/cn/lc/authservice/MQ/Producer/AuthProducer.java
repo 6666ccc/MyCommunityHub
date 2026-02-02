@@ -1,6 +1,6 @@
-package cn.lc.authservice.MQ.Producer;
+package cn.lc.authservice.mq.producer;
 
-import cn.lc.authservice.MQ.RabbitConfig;
+import cn.lc.authservice.mq.RabbitConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;

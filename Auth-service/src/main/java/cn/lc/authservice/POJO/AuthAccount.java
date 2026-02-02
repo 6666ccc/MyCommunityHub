@@ -1,4 +1,4 @@
-package cn.lc.authservice.POJO;
+package cn.lc.authservice.pojo;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

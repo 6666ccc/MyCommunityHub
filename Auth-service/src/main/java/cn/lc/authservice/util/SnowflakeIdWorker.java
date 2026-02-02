@@ -1,4 +1,4 @@
-package cn.lc.authservice.Util;
+package cn.lc.authservice.util;
 
 import org.springframework.stereotype.Component;
 
@@ -11,7 +11,7 @@ public class SnowflakeIdWorker {
     private long datacenterId = 1;
     private long sequence = 0L;
 
-    private long twepoch = 1288834974657L;
+    private long twEpoch = 1288834974657L;
     private long workerIdBits = 5L;
     private long datacenterIdBits = 5L;
     private long maxWorkerId = -1L ^ (-1L << workerIdBits);
@@ -42,7 +42,7 @@ public class SnowflakeIdWorker {
 
         lastTimestamp = timestamp;
 
-        return ((timestamp - twepoch) << timestampLeftShift) |
+        return ((timestamp - twEpoch) << timestampLeftShift) |
                 (datacenterId << datacenterIdShift) |
                 (workerId << workerIdShift) |
                 (sequence);

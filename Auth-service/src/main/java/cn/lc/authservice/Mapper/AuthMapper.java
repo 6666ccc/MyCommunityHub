@@ -1,6 +1,6 @@
-package cn.lc.authservice.Mapper;
+package cn.lc.authservice.mapper;
 
-import cn.lc.authservice.POJO.AuthAccount;
+import cn.lc.authservice.pojo.AuthAccount;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

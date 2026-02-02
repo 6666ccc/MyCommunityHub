@@ -1,10 +1,10 @@
-package cn.lc.authservice.Service;
+package cn.lc.authservice.service;
 
 
 import cn.lc.commonlibrary.Result.Result;
-import cn.lc.authservice.POJO.DTO.AuthRegisterDTO;
-import cn.lc.authservice.POJO.DTO.LoginDTO;
-import cn.lc.authservice.POJO.DTO.RePasswordDTO;
+import cn.lc.authservice.pojo.dto.AuthRegisterDTO;
+import cn.lc.authservice.pojo.dto.LoginDTO;
+import cn.lc.authservice.pojo.dto.RePasswordDTO;
 import org.springframework.stereotype.Service;
 
 @Service

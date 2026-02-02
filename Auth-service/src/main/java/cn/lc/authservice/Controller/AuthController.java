@@ -1,10 +1,10 @@
-package cn.lc.authservice.Controller;
+package cn.lc.authservice.controller;
 
 import cn.lc.commonlibrary.Result.Result;
-import cn.lc.authservice.POJO.DTO.AuthRegisterDTO;
-import cn.lc.authservice.POJO.DTO.LoginDTO;
-import cn.lc.authservice.POJO.DTO.RePasswordDTO;
-import cn.lc.authservice.Service.AuthService;
+import cn.lc.authservice.pojo.dto.AuthRegisterDTO;
+import cn.lc.authservice.pojo.dto.LoginDTO;
+import cn.lc.authservice.pojo.dto.RePasswordDTO;
+import cn.lc.authservice.service.AuthService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

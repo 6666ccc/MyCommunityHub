@@ -1,4 +1,4 @@
-package cn.lc.authservice.MQ;
+package cn.lc.authservice.mq;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
