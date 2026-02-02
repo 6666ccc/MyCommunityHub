@@ -1,7 +1,7 @@
 package cn.lc.userservice.Controller;
 
 import cn.lc.userservice.POJO.UserInfo;
-import cn.lc.userservice.Result.Result;
+import cn.lc.commonlibrary.Result.Result;
 import cn.lc.userservice.Service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

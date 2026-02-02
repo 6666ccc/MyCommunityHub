@@ -4,10 +4,14 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import cn.lc.commonlibrary.RabbitEvent.EsEvent; // 确保引用了你定义的那个类
 import com.example.searchservice.POJO.PostDocument;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 帖子搜索服务 - 消费者
@@ -19,15 +23,22 @@ public class EsMessageConsumer {
     @Autowired
     private ElasticsearchClient elasticsearchClient;
 
+    @Autowired
+    private StringRedisTemplate redisTemplate;
+
     // 对应你配置类里的队列名
     private static final String POST_ES_QUEUE = "post-es-queue";
     // 对应你 PostDocument 里的索引名
     private static final String INDEX_NAME = "post_index";
 
     @RabbitListener(queues = POST_ES_QUEUE)
-    public void consume(EsEvent esEvent) {
+    public void consume(EsEvent esEvent, Message message) {
         if (esEvent == null || esEvent.getDoType() == null) {
             log.warn("收到空消息或非法消息内容");
+            return;
+        }
+
+        if (isDuplicate(message, POST_ES_QUEUE)) {
             return;
         }
 
@@ -92,5 +103,18 @@ public class EsMessageConsumer {
         );
 
         log.info("ES 索引删除成功: id={}", esEvent.getId());
+    }
+
+    private boolean isDuplicate(Message message, String queue) {
+        if (message == null || message.getMessageProperties() == null) {
+            return false;
+        }
+        String messageId = message.getMessageProperties().getMessageId();
+        if (messageId == null || messageId.isBlank()) {
+            return false;
+        }
+        String key = "mq:dedupe:" + queue + ":" + messageId;
+        Boolean first = redisTemplate.opsForValue().setIfAbsent(key, "1", 1, TimeUnit.DAYS);
+        return first == null || !first;
     }
 }

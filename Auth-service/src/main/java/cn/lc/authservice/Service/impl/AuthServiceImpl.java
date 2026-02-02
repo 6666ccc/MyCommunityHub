@@ -23,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
+    private static final String DEFAULT_BLACKLIST_PREFIX = "jwt:blacklist:";
 
     @Autowired
     private AuthMapper authAccountMapper;
@@ -124,11 +125,22 @@ public class AuthServiceImpl implements AuthService {
                 long ttl = expiration - System.currentTimeMillis();
                 if (ttl > 0) {
                     // 加入 Redis 黑名单
-                    redisTemplate.opsForValue().set("jwt:blacklist:" + jwt, "1", ttl, TimeUnit.MILLISECONDS);
+                    redisTemplate.opsForValue().set(resolveBlacklistPrefix() + jwt, "1", ttl, TimeUnit.MILLISECONDS);
                 }
             }
         }
         return Result.success("登出成功");
+    }
+
+    private String resolveBlacklistPrefix() {
+        String prefix = System.getProperty("jwt.blacklistPrefix");
+        if (prefix == null || prefix.trim().isEmpty()) {
+            prefix = System.getenv("JWT_BLACKLIST_PREFIX");
+        }
+        if (prefix == null || prefix.trim().isEmpty()) {
+            prefix = DEFAULT_BLACKLIST_PREFIX;
+        }
+        return prefix;
     }
 
     /**

@@ -2,7 +2,7 @@ package cn.lc.userservice.Service.Impl;
 
 import cn.lc.userservice.Mapper.UserMapper;
 import cn.lc.userservice.POJO.UserInfo;
-import cn.lc.userservice.Result.Result;
+import cn.lc.commonlibrary.Result.Result;
 import cn.lc.commonlibrary.RabbitEvent.DeleteImagesEvent;
 import cn.lc.userservice.Service.UserService;
 import cn.lc.userservice.mq.Producer.MessageProducer;

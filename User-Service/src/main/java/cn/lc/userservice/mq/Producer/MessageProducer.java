@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import java.util.UUID;
 @Component
 @Slf4j
 public class MessageProducer {
@@ -24,7 +25,11 @@ public class MessageProducer {
         rabbitTemplate.convertAndSend(
                 RabbitConfig.EXCHANGE,
                 RabbitConfig.IMAGE_DELETE_ROUTING_KEY,
-                deleteImagesEvent
+                deleteImagesEvent,
+                msg -> {
+                    msg.getMessageProperties().setMessageId(UUID.randomUUID().toString());
+                    return msg;
+                }
         );
 
         log.info("删除头像消息已发送至交换机: {}", RabbitConfig.EXCHANGE);

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -23,7 +24,7 @@ public class AuthProducer {
      * @param email    邮箱
      */
     public void sendRegisterMessage(Long userId, String username, String email) {
-        // 1. 构建消息体 (使用 Map 具有良好的扩展性)
+        // 1. 构建消息体
         Map<String, Object> message = new HashMap<>();
         message.put("userId", userId);
         message.put("username", username);
@@ -38,7 +39,11 @@ public class AuthProducer {
             rabbitTemplate.convertAndSend(
                     RabbitConfig.AUTH_EXCHANGE,
                     RabbitConfig.REGISTER_ROUTING_KEY,
-                    message
+                    message,
+                    msg -> {
+                        msg.getMessageProperties().setMessageId(UUID.randomUUID().toString());
+                        return msg;
+                    }
             );
             log.info("注册异步消息发送成功, userId: {}", userId);
         } catch (Exception e) {

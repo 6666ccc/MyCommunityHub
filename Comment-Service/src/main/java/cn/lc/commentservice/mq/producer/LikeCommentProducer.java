@@ -7,6 +7,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 /**
  * 点赞/取消点赞生产者
  * 负责将点赞事件发送到 MQ
@@ -39,7 +41,10 @@ public class LikeCommentProducer {
      */
     public void sendLikeEvent(Long commentId, Long userId, boolean like) {
         CommentLikeEvent event = new CommentLikeEvent(commentId, userId, like);
-        rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_KEY, event);
+        rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_KEY, event, msg -> {
+            msg.getMessageProperties().setMessageId(UUID.randomUUID().toString());
+            return msg;
+        });
         logger.info("已发送点赞事件: {}", event);
     }
 }

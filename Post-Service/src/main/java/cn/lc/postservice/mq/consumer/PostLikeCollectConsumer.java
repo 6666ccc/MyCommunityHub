@@ -7,11 +7,14 @@ import cn.lc.postservice.POJO.Post;
 import cn.lc.postservice.mq.RabbitConfig;
 import cn.lc.postservice.mq.produce.PostProduce;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -22,10 +25,16 @@ public class PostLikeCollectConsumer {
     @Autowired
     private PostProduce postProduce;
 
+    @Autowired
+    private StringRedisTemplate redisTemplate;
+
     public static final String QUEUE = RabbitConfig.POST_LIKE_FAVORITE_QUEUE;
 
     @RabbitListener(queues = QUEUE)
-    public void updatePostLikeCount(PostLikeCollectEvent postLikeCollectEvent) {
+    public void updatePostLikeCount(PostLikeCollectEvent postLikeCollectEvent, Message message) {
+        if (isDuplicate(message, QUEUE)) {
+            return;
+        }
         log.info("更新帖子喜欢/不喜欢/收藏消息: {}", postLikeCollectEvent);
         switch (postLikeCollectEvent.getOperationType()) {
             case "LIKE":
@@ -60,5 +69,18 @@ public class PostLikeCollectConsumer {
         } catch (Exception e) {
             log.error("点赞后同步 ES 失败: {}", postId, e);
         }
+    }
+
+    private boolean isDuplicate(Message message, String queue) {
+        if (message == null || message.getMessageProperties() == null) {
+            return false;
+        }
+        String messageId = message.getMessageProperties().getMessageId();
+        if (messageId == null || messageId.isBlank()) {
+            return false;
+        }
+        String key = "mq:dedupe:" + queue + ":" + messageId;
+        Boolean first = redisTemplate.opsForValue().setIfAbsent(key, "1", 1, TimeUnit.DAYS);
+        return first == null || !first;
     }
 }

@@ -1,6 +1,5 @@
 package cn.lc.fileservice;
 
-import io.seata.spring.annotation.GlobalTransactional;
 import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,7 +11,6 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableFeignClients// 开启Feign功能
 @EnableFileStorage// 开启文件存储功能
 
-@GlobalTransactional
 public class FileApplication {
     public static void main(String[] args) {
         SpringApplication.run(FileApplication.class, args);

@@ -1,12 +1,13 @@
 package cn.lc.fileservice.Feign;
 
 
-import com.alibaba.nacos.api.model.v2.Result;
+import cn.lc.commonlibrary.Result.Result;
+import cn.lc.fileservice.Feign.fallback.PostFeignClientFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient("post-service")
+@FeignClient(name = "post-service", fallbackFactory = PostFeignClientFallbackFactory.class)
 public interface PostFeignClient {
     /**
      * 上传图片的url

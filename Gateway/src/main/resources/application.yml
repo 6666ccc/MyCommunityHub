@@ -57,6 +57,18 @@ spring:
       host: localhost
       port: 6379
 
+jwt:
+  secret: ${JWT_SECRET:YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY}
+  blacklistPrefix: "jwt:blacklist:"
+  whitelist:
+    - /auth/register
+    - /auth/login
+    - /auth/captcha
+    - /post/test
+    - /post/list
+    - /post/postdetail
+    - /search
+
 knife4j:
   gateway:
     enabled: true
@@ -81,3 +93,22 @@ knife4j:
       - name: 搜索服务
         url: /search/v3/api-docs # 修正了你之前的重复路径
         service-name: search-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},traceId=%X{traceId:-},spanId=%X{spanId:-}]"

@@ -18,8 +18,28 @@ public class Result<T> {
         return new Result<>(200, "success", data);
     }
 
+    public static <T> Result<T> success() {
+        return success(null);
+    }
+
     public static <T> Result<T> error(String message) {
         return new Result<>(500, message, null);
+    }
+
+    public static <T> Result<T> error(int code, String message) {
+        return new Result<>(code, message, null);
+    }
+
+    public static <T> Result<T> fail(ResultCode code) {
+        return new Result<>(code.getCode(), code.getMessage(), null);
+    }
+
+    public static <T> Result<T> fail(ResultCode code, String message) {
+        return new Result<>(code.getCode(), message, null);
+    }
+
+    public static <T> Result<T> of(ResultCode code, T data) {
+        return new Result<>(code.getCode(), code.getMessage(), data);
     }
 
     // getter & setter

@@ -1,7 +1,7 @@
 package cn.lc.userservice.Service;
 
 import cn.lc.userservice.POJO.UserInfo;
-import cn.lc.userservice.Result.Result;
+import cn.lc.commonlibrary.Result.Result;
 
 import java.util.List;
 

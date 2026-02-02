@@ -5,6 +5,7 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -20,7 +21,6 @@ import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -33,26 +33,26 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
-    // 建议：后期通过 @Value("${jwt.secret}") 从 Nacos 获取
-    // 注意：JWT 密钥长度至少需要 32 个字符 (256 bits) 以确保安全
-    private static final String SECRET_STRING = "YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY";
-    private static final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
+    @Autowired
+    private JwtProperties jwtProperties;
 
-    private static final List<String> WHITE_LIST = Arrays.asList(
-            "/auth/register",
-            "/auth/login",
-            "/auth/captcha",
-            "/post/test",
-            "/post/list",
-            "/post/postdetail",
-            "/search"
-    );
+    private SecretKey secretKey;
+
+    @PostConstruct
+    public void init() {
+        String secret = jwtProperties.getSecret();
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException("jwt.secret 长度至少需要 32 个字符");
+        }
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
-        if (isSwaggerPath(path) || WHITE_LIST.stream().anyMatch(path::startsWith)) {
+        List<String> whitelist = jwtProperties.getWhitelist();
+        if (isSwaggerPath(path) || (whitelist != null && whitelist.stream().anyMatch(path::startsWith))) {
             return chain.filter(exchange);
         }
 
@@ -65,14 +65,14 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
         try {
             // 1. 黑名单校验
-            String blacklistKey = "jwt:blacklist:" + jwtToken;
+            String blacklistKey = jwtProperties.getBlacklistPrefix() + jwtToken;
             if (stringRedisTemplate.hasKey(blacklistKey)) {
                 return unauthorized(exchange, "登录已失效，请重新登录");
             }
 
             // 2. 解析 Token
             Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(SECRET_KEY)
+                    .setSigningKey(secretKey)
                     .build()
                     .parseClaimsJws(jwtToken)
                     .getBody();
@@ -113,7 +113,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
         exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         exchange.getResponse().getHeaders().add("Content-Type", "application/json;charset=UTF-8");
         // 统一 Result 风格：code=401 代表未授权
-        String errorJson = String.format("{\"code\":401,\"msg\":\"%s\",\"data\":null}", msg);
+        String errorJson = String.format("{\"code\":401,\"message\":\"%s\",\"data\":null}", msg);
         DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(errorJson.getBytes(StandardCharsets.UTF_8));
         return exchange.getResponse().writeWith(Mono.just(buffer));
     }

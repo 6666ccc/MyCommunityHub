@@ -3,7 +3,7 @@ package cn.lc.authservice.util;
 import org.springframework.stereotype.Component;
 
 /**
- * Twitter的Snowflake算法
+ * Twitter的Snowflake算法生成用户唯一ID
  */
 @Component
 public class SnowflakeIdWorker {

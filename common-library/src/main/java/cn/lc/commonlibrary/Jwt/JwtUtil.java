@@ -16,11 +16,43 @@ import java.util.Map;
 @Slf4j
 public class JwtUtil {
 
-    // 建议：后期通过配置中心获取
-    // 注意：JWT 密钥长度至少需要 32 个字符 (256 bits) 以确保安全
-    private static final String SECRET_STRING = "YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY";
+    private static final String DEFAULT_SECRET_STRING = "YOUR_JWT_SECRET_KEY_MUST_BE_AT_LEAST_32_CHARS_LONG_FOR_SECURITY";
+    private static final String SECRET_STRING = resolveSecret();
     private static final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
-    private static final long EXPIRATION = 86400000L;
+    private static final long EXPIRATION = resolveExpirationMillis();
+
+    private static String resolveSecret() {
+        String secret = System.getProperty("jwt.secret");
+        if (isBlank(secret)) {
+            secret = System.getenv("JWT_SECRET");
+        }
+        if (isBlank(secret)) {
+            secret = DEFAULT_SECRET_STRING;
+        }
+        if (secret.length() < 32) {
+            throw new IllegalStateException("JWT secret 长度至少需要 32 个字符");
+        }
+        return secret;
+    }
+
+    private static long resolveExpirationMillis() {
+        String millis = System.getProperty("jwt.expirationMillis");
+        if (isBlank(millis)) {
+            millis = System.getenv("JWT_EXPIRATION_MILLIS");
+        }
+        if (isBlank(millis)) {
+            return 86400000L;
+        }
+        try {
+            return Long.parseLong(millis);
+        } catch (NumberFormatException e) {
+            return 86400000L;
+        }
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
 
     /**
      * 生成 token (重构重点：增加 userId)
