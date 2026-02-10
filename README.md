@@ -183,8 +183,4 @@ mvn -DskipTests package
 
 - Fork 此仓库并创建 PR。
 - 提交前请确保编译通过并附带必要的单元测试。
-
-如果你有疑问或需要我帮忙添加 `docker-compose`、CI/CD 流水线或更详细的本地调试脚本，告诉我你的偏好（例如：使用 Docker 或直接在本机运行）。
-
-
 ---
