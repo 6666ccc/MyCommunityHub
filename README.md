@@ -1,6 +1,6 @@
 # MyCommunityHub
 
-MyCommunityHub 是一个基于 Spring Cloud 微服务架构的社区交流平台，集成了发帖、评论、点赞、收藏、关注以及实时通知等功能。项目采用前后端分离设计，后端通过微服务模块化解耦业务，使用 RabbitMQ 实现异步消息，使用 WebSocket 实现实时消息推送。
+MyCommunityHub 是一个基于 Spring Cloud 微服务架构的社区交流平台，集成了发帖、评论、点赞、收藏、关注以及实时通知等功能。项目采用前后端分离设计，后端通过微服务模块化解耦业务，使用 RabbitMQ 实现异步消息，使用 WebSocket 实现实时消息推送。前端代码请参考:https://github.com/6666ccc/MyCommunityHub_Vue3
 
 ---
 
