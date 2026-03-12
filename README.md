@@ -4,26 +4,6 @@ MyCommunityHub 是一个基于 Spring Cloud 微服务架构的社区交流平台
 
 ---
 
-## 目录（概览）
-
-- 项目简介
-- 架构说明
-- 模块清单与端口
-- 技术栈
-- 本地快速启动（开发）
-- 配置说明
-- SQL 导入（数据库）
-- 常用命令
-- 开发与调试建议
-- 贡献 & 联系
-
----
-
-## 项目简介
-
-这是一个教学 / 小型生产级别的社区系统后端工程，使用 Spring Boot + Spring Cloud 进行模块化拆分。适合作为微服务学习样例或社区类产品的后端骨架。
-
-
 ## 架构说明
 
 - API 网关（Gateway）作为统一入口，负责路由、鉴权（JWT）、限流等。
@@ -63,9 +43,6 @@ MyCommunityHub 是一个基于 Spring Cloud 微服务架构的社区交流平台
 
 
 ## 本地快速启动（开发）
-
-下面给出在本机开发环境下的简要启动流程与注意事项。
-
 ### 前置要求
 
 - JDK 17+
@@ -97,28 +74,11 @@ MyCommunityHub 是一个基于 Spring Cloud 微服务架构的社区交流平台
 - `comment_db.sql`
 - `notification_db.sql`
 - `common_db.sql`
-
-请在目标 MySQL 实例中创建对应的数据库并执行相应的 SQL 文件。例如：
-
-```sql
--- 在 MySQL 中
-CREATE DATABASE mycommunity_auth DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
--- 然后导入对应 SQL 文件
-```
-
-你可以使用 MySQL Workbench、DBeaver 或命令行导入：
-
-```powershell
-# Windows PowerShell 示例（将 file.sql 替换为具体文件）
-mysql -u root -p mycommunity_auth < D:\刘畅\springCloud\MyCommunityHub\SQL\auth_db.sql
-```
-
-
 ### 启动顺序（建议）
 
 1. 启动 Nacos（配置中心 & 注册中心）。
 2. 启动 RabbitMQ。
-3. （可选）准备并导入数据库结构。
+3. 准备并导入数据库结构。
 4. 启动 Gateway。
 5. 依次启动业务服务：
    - Auth-service
@@ -130,57 +90,8 @@ mysql -u root -p mycommunity_auth < D:\刘畅\springCloud\MyCommunityHub\SQL\aut
 
 模块间存在依赖（如鉴权、消息发布/消费），按此顺序有助于避免启动时找不到注册服务或消息队列错误。
 
-
-### 本地运行示例命令
-
-推荐进入模块目录后运行：
-
-```powershell
-# 进入模块并运行（示例：User-Service）
-cd .\User-Service
-mvn spring-boot:run
-```
-
-或者在仓库根目录使用 Maven 多模块构建：
-
-```powershell
-# 从根目录打包整个多模块项目（略慢）
-mvn -T1C -DskipTests package
-```
-
-
 ## 常见开发任务 & 调试
 
 - 日志查看：检查各模块的控制台日志，若使用 Nacos，请确认配置是否已正确下发。
 - WebSocket 调试：Notification-Service 提供 WebSocket 接口，前端可连接以接收实时通知。
 - 异常排查：当某个服务无法注册到 Nacos，请检查 `spring.cloud.nacos.discovery.server-addr` 配置并确认 Nacos 正常运行。
-
-
-## 单元测试 & 构建
-
-- 运行所有模块的单元测试：
-
-```powershell
-mvn test
-```
-
-- 打包（跳过测试以加速构建）：
-
-```powershell
-mvn -DskipTests package
-```
-
-
-## 进阶（建议）
-
-- 使用 Docker Compose 编排 Nacos、MySQL、RabbitMQ 与各服务，便于一键启动整个依赖栈（如果需要我可以为你补充 docker-compose 模板）。
-- 将常用配置（数据库连接、消息队列、Nacos 地址）统一放到 Nacos，并在本地使用 `bootstrap.yml` 指向 Nacos 以便一致性测试。
-
-
-## 贡献 & 联系
-
-欢迎贡献代码或提出 issue：
-
-- Fork 此仓库并创建 PR。
-- 提交前请确保编译通过并附带必要的单元测试。
----
